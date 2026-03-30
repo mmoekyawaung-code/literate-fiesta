@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moe Kyaw Aung — Web Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Myanmar:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --off-black: #0f0f0f;
+    --panel: #131313;
+    --border: #1e1e1e;
+    --gold: #f0a500;
+    --gold-dim: #c07e00;
+    --gold-glow: rgba(240,165,0,0.12);
+    --white: #f4f0e8;
+    --muted: #6b6b6b;
+    --code-green: #4af08a;
+    --accent-cyan: #00d4ff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.12s ease;
+    opacity: 0.5;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* CANVAS - CODE RAIN */
+  #canvas-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0.04;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 4rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,8,8,0.85);
+    backdrop-filter: blur(16px);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .nav-logo span {
+    color: var(--white);
+    opacity: 0.4;
+    font-size: 0.7rem;
+    font-family: 'Space Mono', monospace;
+    display: block;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    font-style: italic;
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+
+  nav a:hover { color: var(--gold); }
+  nav a:hover::after { width: 100%; }
+
+  .nav-hire {
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--gold);
+    color: var(--gold) !important;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.2s !important;
+  }
+
+  .nav-hire:hover {
+    background: var(--gold) !important;
+    color: var(--black) !important;
+  }
+
+  .nav-hire::after { display: none !important; }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 0 4rem;
+    padding-top: 6rem;
+    gap: 4rem;
+  }
+
+  .hero-left {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 2rem;
+  }
+
+  .hero-eyebrow .line {
+    width: 32px; height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-eyebrow span {
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 .name-mm {
+    font-family: 'Noto Sans Myanmar', sans-serif;
+    font-weight: 700;
+    font-size: 0.45em;
+    color: var(--gold);
+    display: block;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+    opacity: 0.85;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-desc {
+    margin-top: 1.8rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.9;
+    max-width: 460px;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.8rem;
+  }
+
+  .tag {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .tag:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    align-items: center;
+  }
+
+  .btn-primary {
+    padding: 0.85rem 2rem;
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.2s;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover {
+    background: #ffbc1f;
+    box-shadow: 0 0 32px rgba(240,165,0,0.4);
+  }
+
+  .btn-ghost {
+    padding: 0.85rem 2rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--white);
+    color: var(--white);
+  }
+
+  /* HERO RIGHT - TERMINAL CARD */
+  .hero-right {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 1s 0.6s forwards;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .terminal-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    background: #1a1a1a;
+    padding: 0.7rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #ffbd2e; }
+  .dot.g { background: #28c940; }
+
+  .terminal-title {
+    margin-left: auto;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .terminal-body {
+    padding: 1.4rem;
+    font-size: 0.75rem;
+    line-height: 2;
+  }
+
+  .t-line { display: block; }
+  .t-prompt { color: var(--code-green); }
+  .t-cmd { color: var(--white); }
+  .t-key { color: var(--accent-cyan); }
+  .t-val { color: var(--gold); }
+  .t-comment { color: var(--muted); }
+  .t-cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--gold);
+    animation: blink 1s infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .stat-cell {
+    background: var(--panel);
+    padding: 1.2rem 1.5rem;
+    transition: background 0.2s;
+  }
+
+  .stat-cell:hover { background: #181818; }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 7rem 4rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .section-num {
+    font-size: 0.62rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    font-style: italic;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ABOUT */
+  #about {
+    border-top: 1px solid var(--border);
+    background: var(--off-black);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 2;
+    margin-bottom: 1.2rem;
+  }
+
+  .about-text p strong {
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .mm-quote {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border-left: 3px solid var(--gold);
+    background: var(--gold-glow);
+    font-family: 'Noto Sans Myanmar', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: rgba(244,240,232,0.7);
+  }
+
+  .about-skills h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  .skill-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .skill-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .skill-name {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    min-width: 130px;
+  }
+
+  .skill-bar-wrap {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skill-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--accent-cyan));
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .skill-pct {
+    font-size: 0.65rem;
+    color: var(--muted);
+    min-width: 30px;
+    text-align: right;
+  }
+
+  /* SERVICES / STACK */
+  #stack {
+    border-top: 1px solid var(--border);
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .stack-card {
+    background: var(--black);
+    padding: 2rem 1.8rem;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stack-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+
+  .stack-card:hover { background: var(--panel); }
+  .stack-card:hover::before { transform: scaleX(1); }
+
+  .stack-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .stack-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .stack-desc {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  /* PROJECTS */
+  #projects {
+    border-top: 1px solid var(--border);
+    background: var(--off-black);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .project-card {
+    background: var(--off-black);
+    padding: 2.5rem;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    right: 0; height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+
+  .project-card:hover { background: var(--panel); }
+  .project-card:hover::after { transform: scaleX(1); }
+
+  .project-num {
+    font-size: 0.62rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+  }
+
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    line-height: 1.2;
+  }
+
+  .project-desc {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.9;
+    flex: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tech-pill {
+    padding: 0.2rem 0.6rem;
+    background: var(--border);
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--code-green);
+  }
+
+  .project-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    transition: gap 0.2s;
+    margin-top: auto;
+  }
+
+  .project-link:hover { gap: 0.9rem; }
+
+  /* EXPERIENCE */
+  #experience {
+    border-top: 1px solid var(--border);
+  }
+
+  .exp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+  }
+
+  .exp-item {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 3rem;
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+
+  .exp-item:hover { padding-left: 1rem; transition: padding 0.3s; }
+
+  .exp-date {
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    padding-top: 0.2rem;
+  }
+
+  .exp-company {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .exp-company .company-gold { color: var(--gold); }
+
+  .exp-role {
+    font-size: 0.72rem;
+    color: var(--code-green);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .exp-desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  /* CONTACT */
+  #contact {
+    border-top: 1px solid var(--border);
+    background: var(--off-black);
+    text-align: center;
+  }
+
+  .contact-big {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 8vw, 8rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--border);
+    transition: -webkit-text-stroke 0.3s;
+    margin-bottom: 3rem;
+    display: block;
+    text-decoration: none;
+  }
+
+  .contact-big:hover {
+    -webkit-text-stroke: 1px var(--gold);
+    text-shadow: 0 0 80px rgba(240,165,0,0.2);
+  }
+
+  .contact-info {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin-top: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .contact-link:hover { color: var(--gold); }
+
+  .contact-link .icon {
+    width: 28px; height: 28px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+
+  .contact-link:hover .icon {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-glow);
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 2rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-left {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .footer-right {
+    font-family: 'Noto Sans Myanmar', sans-serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s, transform 0.8s;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    nav ul { display: none; }
+    #hero { grid-template-columns: 1fr; padding: 1.5rem; padding-top: 6rem; }
+    .hero-right { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .stack-grid { grid-template-columns: repeat(2, 1fr); }
+    .projects-grid { grid-template-columns: 1fr; }
+    .exp-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    MKA.dev
+    <span>// moekyawaung-webdevoper</span>
+  </div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact" class="nav-hire">Hire Me</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <span class="line"></span>
+      <span>Senior Android Developer · Web Engineer</span>
+    </div>
+    <h1>
+      <span class="name-mm">မိုးကျော်အောင်</span>
+      Moe<br>
+      <em>Kyaw Aung</em>
+    </h1>
+    <p class="hero-desc">
+      Senior Android Developer at <strong>Microsoft</strong>, based in Tachileik, Myanmar. 
+      Building production-grade mobile & web experiences with Kotlin, Jetpack Compose, and modern AI integrations.
+    </p>
+    <div class="hero-tags">
+      <span class="tag">Kotlin</span>
+      <span class="tag">Jetpack Compose</span>
+      <span class="tag">MVVM</span>
+      <span class="tag">Firebase</span>
+      <span class="tag">Claude API</span>
+      <span class="tag">Cybersecurity</span>
+      <span class="tag">ML/AI</span>
+      <span class="tag">Myanmar 🇲🇲</span>
+    </div>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">View Projects →</a>
+      <a href="#contact" class="btn-ghost">Contact Me</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="terminal-card">
+      <div class="terminal-bar">
+        <span class="dot r"></span>
+        <span class="dot y"></span>
+        <span class="dot g"></span>
+        <span class="terminal-title">developer.profile.json</span>
+      </div>
+      <div class="terminal-body">
+        <span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd">cat profile.json</span></span>
+        <span class="t-line">{</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"name"</span>: <span class="t-val">"Moe Kyaw Aung"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"role"</span>: <span class="t-val">"Senior Android Dev"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"company"</span>: <span class="t-val">"Microsoft"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"location"</span>: <span class="t-val">"Tachileik, Myanmar 🇲🇲"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"stack"</span>: [</span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">"Kotlin"</span>, <span class="t-val">"Compose"</span>,</span>
+        <span class="t-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">"Firebase"</span>, <span class="t-val">"AI/ML"</span></span>
+        <span class="t-line">&nbsp;&nbsp;],</span>
+        <span class="t-line">&nbsp;&nbsp;<span class="t-key">"status"</span>: <span class="t-val">"open_to_collaborate"</span></span>
+        <span class="t-line">}<span class="t-cursor"></span></span>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-cell">
+        <div class="stat-num">2+</div>
+        <div class="stat-label">Years at Microsoft</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">8+</div>
+        <div class="stat-label">GitHub Accounts</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Certifications</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Lines of Code</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header fade-in">
+    <span class="section-num">01 /</span>
+    <h2 class="section-title">About Me</h2>
+    <span class="section-line"></span>
+  </div>
+  <div class="about-grid">
+    <div class="about-text fade-in">
+      <p>
+        I'm a <strong>Senior Android Developer at Microsoft</strong>, engineering production-grade mobile applications 
+        with Kotlin and Jetpack Compose. My work lives at the intersection of clean architecture, 
+        AI integration, and user-first design.
+      </p>
+      <p>
+        Beyond Android, I pursue <strong>ethical hacking and cybersecurity</strong>, machine learning with 
+        Python computer vision, and full-stack web development. I believe robust code is only as good 
+        as the <strong>human insight</strong> behind it — and that Myanmar developers belong on the world stage.
+      </p>
+      <p>
+        I hold an extensive certification portfolio across Google Developers Launchpad via 
+        Programming Hub — from Android Architecture to AI Integrations — and I'm always 
+        building the next thing.
+      </p>
+      <div class="mm-quote">
+        "ကွန်ပျူတာဆိုင်ရာ ကျွမ်းကျင်မှုနှင့် ကိုယ်ကျင့်တရားများကို ပေါင်းစပ်ကာ<br>
+        နည်းပညာပညာရပ်ကို တာဝန်သိစွာ ကိုင်တွယ်သည်။"
+      </div>
+    </div>
+
+    <div class="about-skills fade-in">
+      <h3>Core Proficiency</h3>
+      <ul class="skill-list" id="skillList">
+        <li class="skill-item">
+          <span class="skill-name">Kotlin / JVM</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="95"></div></div>
+          <span class="skill-pct">95%</span>
+        </li>
+        <li class="skill-item">
+          <span class="skill-name">Jetpack Compose</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="92"></div></div>
+          <span class="skill-pct">92%</span>
+        </li>
+        <li class="skill-item">
+          <span class="skill-name">MVVM / Clean Arch</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="90"></div></div>
+          <span class="skill-pct">90%</span>
+        </li>
+        <li class="skill-item">
+          <span class="skill-name">Firebase / REST</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="88"></div></div>
+          <span class="skill-pct">88%</span>
+        </li>
+        <li class="skill-item">
+          <span class="skill-name">Cybersecurity</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="80"></div></div>
+          <span class="skill-pct">80%</span>
+        </li>
+        <li class="skill-item">
+          <span class="skill-name">ML / AI (Python)</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="75"></div></div>
+          <span class="skill-pct">75%</span>
+        </li>
+        <li class="skill-item">
+          <span class="skill-name">Web (HTML/CSS/JS)</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-w="85"></div></div>
+          <span class="skill-pct">85%</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section id="stack">
+  <div class="section-header fade-in">
+    <span class="section-num">02 /</span>
+    <h2 class="section-title">Tech Stack</h2>
+    <span class="section-line"></span>
+  </div>
+  <div class="stack-grid fade-in">
+    <div class="stack-card">
+      <div class="stack-icon">📱</div>
+      <div class="stack-name">Android Native</div>
+      <div class="stack-desc">Kotlin, Jetpack Compose, Material 3, Navigation, ViewModel, Coroutines, Flow</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">🏗️</div>
+      <div class="stack-name">Architecture</div>
+      <div class="stack-desc">Clean Architecture, MVVM, Repository Pattern, Use Cases, Dependency Injection (Hilt)</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">☁️</div>
+      <div class="stack-name">Backend & Cloud</div>
+      <div class="stack-desc">Firebase (Firestore, Auth, Storage), REST APIs, Retrofit, Room DB, DataStore</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">🤖</div>
+      <div class="stack-name">AI / ML</div>
+      <div class="stack-desc">Claude API, Anthropic SDK, TensorFlow Lite, ML Kit, Computer Vision (Python/OpenCV)</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">🔐</div>
+      <div class="stack-name">Cybersecurity</div>
+      <div class="stack-desc">Ethical hacking, penetration testing, Android security hardening, OWASP mobile</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">🌐</div>
+      <div class="stack-name">Web</div>
+      <div class="stack-desc">HTML5, CSS3, JavaScript, React basics, GitHub Pages, responsive design, Canvas API</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">⚙️</div>
+      <div class="stack-name">DevOps / CI/CD</div>
+      <div class="stack-desc">GitHub Actions, automated lint, instrumented tests, release signing, dependency audits</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">🏛️</div>
+      <div class="stack-name">Tools & IDEs</div>
+      <div class="stack-desc">Android Studio, VS Code, Git, Figma, Postman, Python, Gradle, ProGuard/R8</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header fade-in">
+    <span class="section-num">03 /</span>
+    <h2 class="section-title">Featured Projects</h2>
+    <span class="section-line"></span>
+  </div>
+  <div class="projects-grid fade-in">
+    <div class="project-card">
+      <div class="project-num">Project / 001</div>
+      <div class="project-title">MoekyawTranslator</div>
+      <div class="project-desc">
+        AI-powered translation Android app built with Kotlin & Jetpack Compose. 
+        Uses the Claude API as backend, supporting 8 languages including Myanmar. 
+        Features TTS, history (Room DB), and auto language detection.
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Kotlin</span>
+        <span class="tech-pill">Compose</span>
+        <span class="tech-pill">Claude API</span>
+        <span class="tech-pill">Room DB</span>
+        <span class="tech-pill">TTS</span>
+      </div>
+      <a href="https://github.com/moekyawaung-webdevoper" class="project-link">
+        View Project →
+      </a>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">Project / 002</div>
+      <div class="project-title">Myanmar Worker Resource Hub</div>
+      <div class="project-desc">
+        Community repository compiling Thai government contacts, embassy information, 
+        and worker rights resources for Myanmar nationals in Thailand. 
+        Bilingual (Myanmar + English), values-driven open-source initiative.
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Open Source</span>
+        <span class="tech-pill">Markdown</span>
+        <span class="tech-pill">Bilingual</span>
+        <span class="tech-pill">GitHub</span>
+      </div>
+      <a href="https://github.com/moekyawaung-webdevoper" class="project-link">
+        View Repository →
+      </a>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">Project / 003</div>
+      <div class="project-title">Android CI/CD Pipeline Suite</div>
+      <div class="project-desc">
+        Five production-grade GitHub Actions workflows: CI build, lint & static analysis, 
+        instrumented tests, release signing, and dependency security audits. 
+        Drop-in ready for any Android project.
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">GitHub Actions</span>
+        <span class="tech-pill">YAML</span>
+        <span class="tech-pill">Gradle</span>
+        <span class="tech-pill">Android</span>
+      </div>
+      <a href="https://github.com/moekyawaung-webdevoper" class="project-link">
+        View Workflows →
+      </a>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">Project / 004</div>
+      <div class="project-title">GitHub Profile Template System</div>
+      <div class="project-desc">
+        200+ component template system with React-based visual picker, 
+        5 color aesthetics, and 3 persona-specific templates (Designer, Hacker, Enterprise). 
+        Multi-account deployment strategy included.
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">React</span>
+        <span class="tech-pill">Markdown</span>
+        <span class="tech-pill">Shields.io</span>
+        <span class="tech-pill">SVG</span>
+      </div>
+      <a href="https://github.com/moekyawaung-webdevoper" class="project-link">
+        View Templates →
+      </a>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">Project / 005</div>
+      <div class="project-title">Web Game Showcase</div>
+      <div class="project-desc">
+        Four canvas-based web games: Bagan Temple Maze Quest, Aurora Memory Game, 
+        Neon Tokyo Breakout, Matrix Hacker Terminal. Built with Canvas API, 
+        CSS 3D transforms, Web Audio, and React hooks.
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">Canvas API</span>
+        <span class="tech-pill">JavaScript</span>
+        <span class="tech-pill">Web Audio</span>
+        <span class="tech-pill">React</span>
+      </div>
+      <a href="https://github.com/moekyawaung-webdevoper" class="project-link">
+        Play Games →
+      </a>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">Project / 006</div>
+      <div class="project-title">Multi-Theme Portfolio System</div>
+      <div class="project-desc">
+        Animated portfolio with swappable themes: Holographic Crystal, Synthwave, 
+        Bioluminescent Ocean, Liquid Gold. Single HTML file with gesture-based 
+        theme switching optimized for Android browsers.
+      </div>
+      <div class="project-tech">
+        <span class="tech-pill">HTML5</span>
+        <span class="tech-pill">Three.js</span>
+        <span class="tech-pill">CSS3</span>
+        <span class="tech-pill">Touch API</span>
+      </div>
+      <a href="https://moekyawaung-webdevoper.github.io" class="project-link">
+        Live Demo →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header fade-in">
+    <span class="section-num">04 /</span>
+    <h2 class="section-title">Experience</h2>
+    <span class="section-line"></span>
+  </div>
+  <div class="exp-list fade-in">
+    <div class="exp-item">
+      <div class="exp-date">2022 — Present</div>
+      <div>
+        <div class="exp-company"><span class="company-gold">Microsoft</span></div>
+        <div class="exp-role">Senior Android Developer</div>
+        <div class="exp-desc">
+          Engineering production Android applications using Kotlin, Jetpack Compose, and Clean Architecture. 
+          Leading mobile feature development, code reviews, and CI/CD pipeline implementation. 
+          Integrating AI/ML capabilities and Firebase backend services at scale.
+        </div>
+      </div>
+    </div>
+    <div class="exp-item">
+      <div class="exp-date">Ongoing</div>
+      <div>
+        <div class="exp-company"><span class="company-gold">Google Developers</span> Launchpad</div>
+        <div class="exp-role">Certified Developer · Programming Hub</div>
+        <div class="exp-desc">
+          Extensive certification portfolio spanning Android Architecture, AI/ML Integrations, 
+          Cybersecurity, Ethical Hacking, Python Computer Vision, and Web Development. 
+          Continuous learning across the full-stack and security domains.
+        </div>
+      </div>
+    </div>
+    <div class="exp-item">
+      <div class="exp-date">2023 — Present</div>
+      <div>
+        <div class="exp-company"><span class="company-gold">Open Source</span> Myanmar Tech</div>
+        <div class="exp-role">Community Contributor · Developer Advocate</div>
+        <div class="exp-desc">
+          Building community resources for Myanmar developers and workers in Thailand. 
+          Creating bilingual technical documentation, GitHub educational content, 
+          and developer branding templates for the Myanmar tech community.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header fade-in" style="justify-content:center; margin-bottom: 2rem;">
+    <span class="section-num">05 /</span>
+    <h2 class="section-title">Let's Build</h2>
+    <span class="section-line" style="flex:0; width:40px;"></span>
+  </div>
+  <a href="mailto:moekyawaung@example.com" class="contact-big fade-in">GET IN TOUCH</a>
+  <p class="fade-in" style="color: var(--muted); font-size: 0.8rem; letter-spacing: 0.1em;">
+    Open to collaborations, freelance work &amp; open-source partnerships.
+  </p>
+  <div class="contact-info fade-in">
+    <a href="https://github.com/moekyawaung-webdevoper" class="contact-link">
+      <span class="icon">⌥</span> GitHub
+    </a>
+    <a href="https://linkedin.com/in/moekyawaung" class="contact-link">
+      <span class="icon">in</span> LinkedIn
+    </a>
+    <a href="https://twitter.com/moekyawaung" class="contact-link">
+      <span class="icon">𝕏</span> Twitter
+    </a>
+    <a href="mailto:moekyawaung@example.com" class="contact-link">
+      <span class="icon">@</span> Email
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">© 2025 Moe Kyaw Aung · moekyawaung-webdevoper.github.io</div>
+  <div class="footer-right">ကုဒ်ရေးသားမှုဖြင့် ကမ္ဘာကို ဆက်သွယ်သည်</div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 5 + 'px';
+  cursor.style.top = my - 5 + 'px';
+});
+
+(function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx - 18 + 'px';
+  ring.style.top = ry - 18 + 'px';
+  requestAnimationFrame(animateRing);
+})();
+
+document.querySelectorAll('a, button, .stack-card, .project-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'scale(2.5)';
+    ring.style.transform = 'scale(1.5)';
+    ring.style.opacity = '1';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'scale(1)';
+    ring.style.transform = 'scale(1)';
+    ring.style.opacity = '0.5';
+  });
+});
+
+// CODE RAIN CANVAS
+const canvas = document.getElementById('canvas-bg');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const cols = Math.floor(window.innerWidth / 20);
+const drops = Array(cols).fill(0);
+const chars = 'KOTLIN COMPOSE MVVM FIREBASE 01 AI ML ကုဒ် <>/ {}[];';
+
+function drawRain() {
+  ctx.fillStyle = 'rgba(8,8,8,0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#f0a500';
+  ctx.font = '14px Space Mono, monospace';
+
+  drops.forEach((y, i) => {
+    const ch = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(ch, i * 20, y * 20);
+    if (y * 20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    else drops[i]++;
+  });
+}
+
+setInterval(drawRain, 60);
+
+// SCROLL ANIMATIONS
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// SKILL BARS
+const skillObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.skill-bar').forEach(bar => {
+        bar.style.width = bar.dataset.w + '%';
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+const skillList = document.getElementById('skillList');
+if (skillList) skillObserver.observe(skillList);
+</script>
+</body>
+</html>
